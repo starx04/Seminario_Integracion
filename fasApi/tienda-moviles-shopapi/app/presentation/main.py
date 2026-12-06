@@ -4,7 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
 from app.infrastructure.config import settings
-from app.presentation.api.routers import debug, health
+from app.presentation.api.routers import debug, debug_mp, health, health_mp
 
 app = FastAPI(
     title="Tienda Móviles API",
@@ -28,6 +28,8 @@ app.add_middleware(
 
 app.include_router(health.router, prefix="/api")
 app.include_router(debug.router, prefix="/api")
+app.include_router(health_mp.router, prefix="/api")
+app.include_router(debug_mp.router, prefix="/api")
 
 settings.MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount(settings.MEDIA_URL, StaticFiles(directory=settings.MEDIA_ROOT), name="media")
