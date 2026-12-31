@@ -37,6 +37,9 @@ def equipo_to_summary_out(equipo: EquipoMovil) -> EquipoMovilSummaryOut:
         name=equipo.name,
         price=equipo.price,
         stock=equipo.stock,
+        almacenamiento_gb=equipo.almacenamiento_gb,
+        ram_gb=equipo.ram_gb,
+        color=equipo.color,
         is_active=equipo.is_active,
         image_url=build_media_url(equipo.image),
     )

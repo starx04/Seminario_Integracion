@@ -15,7 +15,8 @@ app/
 
 ```bash
 uv sync
-uv run uvicorn app.presentation.main:app --reload
+cp .env.example .env   # y define tu propia SECRET_KEY
+uv run uvicorn app.main:app --reload
 ```
 
 Documentación interactiva: http://127.0.0.1:8000/docs

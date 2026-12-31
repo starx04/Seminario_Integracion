@@ -3,6 +3,8 @@ from datetime import datetime
 
 from pydantic import BaseModel, ConfigDict
 
+from app.presentation.api.schemas.base import PatchModel
+
 
 class MarcaOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -23,7 +25,7 @@ class MarcaCreate(BaseModel):
     is_active: bool = True
 
 
-class MarcaUpdate(BaseModel):
+class MarcaUpdate(PatchModel):
     name: str | None = None
     slug: str | None = None
     description: str | None = None

@@ -1,4 +1,13 @@
 # tests/conftest.py
+import os
+import secrets
+
+# Los tests no dependen del .env local: se fija su configuración antes de importar la app.
+os.environ.setdefault("DATABASE_URL", "sqlite:///./tienda_moviles.db")
+os.environ["SECRET_KEY"] = secrets.token_hex(32)
+os.environ["DEBUG"] = "true"
+os.environ["EMAIL_BACKEND"] = "console"
+
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine

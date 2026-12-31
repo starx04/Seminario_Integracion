@@ -6,6 +6,7 @@ sabe que "FieldValidationError" se ve como `{"campo": ["mensaje"]}` en HTTP.
 
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
+from sqlalchemy.exc import IntegrityError
 
 from app.domain.exceptions import (
     FieldValidationError,
@@ -46,3 +47,12 @@ def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(PermissionDeniedError)
     async def _permission_denied(_: Request, exc: PermissionDeniedError) -> JSONResponse:
         return JSONResponse(status_code=403, content={"detail": exc.message})
+
+    @app.exception_handler(IntegrityError)
+    async def _integrity_error(_: Request, exc: IntegrityError) -> JSONResponse:
+        """Red de seguridad: la base de datos rechazó la operación (clave
+        foránea en uso, valor único repetido o campo obligatorio vacío)."""
+        return JSONResponse(
+            status_code=400,
+            content={"detail": "The operation conflicts with existing data."},
+        )
