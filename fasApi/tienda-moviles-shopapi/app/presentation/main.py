@@ -5,6 +5,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.infrastructure.config import settings
 from app.presentation.api.error_handlers import register_exception_handlers
+from app.presentation.api.metadata import DESCRIPCION, ESTUDIANTE, PROYECTO, TAGS, VERSION
 from app.presentation.api.routers import (
     auth,
     debug,
@@ -13,21 +14,18 @@ from app.presentation.api.routers import (
     equipos,
     health,
     health_mp,
+    info,
     marcas,
     pedidos,
     users,
 )
 
 app = FastAPI(
-    title="Tienda Móviles API",
-    description=(
-        "API para la venta de equipos móviles: marcas, smartphones con sus "
-        "especificaciones, precios, stock y pedidos. Implementada con Clean "
-        "Architecture: domain → application → infrastructure/presentation, con "
-        "la regla de dependencia apuntando siempre hacia adentro."
-    ),
-    version="1.0.0",
-    contact={"name": "Equipo Tienda Móviles", "email": "soporte@tiendamoviles.dev"},
+    title=f"{PROYECTO} | {ESTUDIANTE}",
+    description=DESCRIPCION,
+    version=VERSION,
+    contact={"name": ESTUDIANTE, "url": "https://github.com/starx04"},
+    openapi_tags=TAGS,
 )
 
 register_exception_handlers(app)
@@ -40,6 +38,7 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(info.router)
 app.include_router(health.router, prefix="/api")
 app.include_router(debug.router, prefix="/api")
 app.include_router(health_mp.router, prefix="/api")

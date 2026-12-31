@@ -1,10 +1,10 @@
 # app/presentation/api/routers/debug_mp.py
 from fastapi import APIRouter
 
-router = APIRouter(tags=["debug"])
+router = APIRouter(tags=["Ejemplos"])
 
 
-@router.get("/_debug/equipos-sample/")
+@router.get("/_debug/equipos-sample/", summary="Equipos de ejemplo")
 def equipos_sample() -> list[dict]:
     """Catálogo de ejemplo para probar clientes móviles sin base de datos."""
     return [
