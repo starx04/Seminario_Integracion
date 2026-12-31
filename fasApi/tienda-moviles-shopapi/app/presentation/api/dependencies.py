@@ -13,14 +13,21 @@ from app.application.use_cases.auth.refresh_token import RefreshTokenUseCase
 from app.application.use_cases.auth.register_user import RegisterUserUseCase
 from app.application.use_cases.auth.resolve_current_user import ResolveCurrentUserUseCase
 from app.application.use_cases.auth.verify_token import VerifyTokenUseCase
+from app.application.use_cases.pedidos.add_item import AddItemUseCase
+from app.application.use_cases.pedidos.confirm_pedido import ConfirmPedidoUseCase
+from app.application.use_cases.pedidos.create_pedido import CreatePedidoUseCase
+from app.application.use_cases.pedidos.delete_pedido import DeletePedidoUseCase
+from app.application.use_cases.pedidos.get_pedido import GetPedidoUseCase
 from app.domain.entities.user import User
 from app.domain.exceptions import PermissionDeniedError
+from app.domain.repositories.pedido_repository import PedidoRepository
 from app.domain.repositories.token_blacklist_repository import TokenBlacklistRepository
 from app.domain.repositories.user_repository import UserRepository
 from app.domain.services.image_storage import ImageStorage
 from app.domain.services.password_hasher import PasswordHasher
 from app.domain.services.token_service import TokenService
 from app.infrastructure.db.database import get_db
+from app.infrastructure.persistence.pedido_repository_impl import SqlAlchemyPedidoRepository
 from app.infrastructure.persistence.token_blacklist_repository_impl import (
     SqlAlchemyTokenBlacklistRepository,
 )
@@ -305,3 +312,41 @@ def get_update_equipo_use_case(
     images: ImageStorage = Depends(get_image_storage),
 ) -> UpdateEquipoUseCase:
     return UpdateEquipoUseCase(equipos, marcas, images)
+
+
+# ── Pedidos ──────────────────────────────────────────────────────────────
+
+
+def get_pedido_repository(db: Session = Depends(get_db)) -> PedidoRepository:
+    return SqlAlchemyPedidoRepository(db)
+
+
+def get_add_item_use_case(
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> AddItemUseCase:
+    return AddItemUseCase(pedidos, equipos)
+
+
+def get_confirm_pedido_use_case(
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> ConfirmPedidoUseCase:
+    return ConfirmPedidoUseCase(pedidos)
+
+
+def get_create_pedido_use_case(
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> CreatePedidoUseCase:
+    return CreatePedidoUseCase(pedidos)
+
+
+def get_delete_pedido_use_case(
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> DeletePedidoUseCase:
+    return DeletePedidoUseCase(pedidos)
+
+
+def get_get_pedido_use_case(
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> GetPedidoUseCase:
+    return GetPedidoUseCase(pedidos)

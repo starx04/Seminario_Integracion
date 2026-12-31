@@ -7,10 +7,12 @@ dominio."""
 from app.application.use_cases.equipos.dtos import EquipoMovilView
 from app.application.use_cases.marcas.dtos import MarcaView
 from app.domain.entities.equipo import EquipoMovil
+from app.domain.entities.pedido import Pedido
 from app.domain.entities.user import User
 from app.infrastructure.config import settings
 from app.presentation.api.schemas.marcas import MarcaOut
 from app.presentation.api.schemas.equipos import EquipoMovilOut, EquipoMovilSummaryOut
+from app.presentation.api.schemas.pedidos import PedidoItemOut, PedidoOut
 
 
 def build_media_url(relative_path: str | None) -> str | None:
@@ -64,6 +66,28 @@ def equipo_view_to_out(view: EquipoMovilView) -> EquipoMovilOut:
         image_url=build_media_url(e.image),
         created_at=e.created_at,
         updated_at=e.updated_at,
+    )
+
+
+def pedido_to_out(pedido: Pedido) -> PedidoOut:
+    return PedidoOut(
+        id=pedido.id,
+        username=pedido.user.username if pedido.user else "",
+        status=pedido.status,
+        total=pedido.total,
+        num_items=pedido.num_items,
+        items=[
+            PedidoItemOut(
+                id=item.id,
+                equipo=equipo_to_summary_out(item.equipo),
+                quantity=item.quantity,
+                unit_price=item.unit_price,
+                subtotal=item.subtotal,
+            )
+            for item in pedido.items
+        ],
+        created_at=pedido.created_at,
+        updated_at=pedido.updated_at,
     )
 
 
