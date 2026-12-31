@@ -17,6 +17,7 @@ from app.domain.entities.user import User
 from app.domain.exceptions import PermissionDeniedError
 from app.domain.repositories.token_blacklist_repository import TokenBlacklistRepository
 from app.domain.repositories.user_repository import UserRepository
+from app.domain.services.image_storage import ImageStorage
 from app.domain.services.password_hasher import PasswordHasher
 from app.domain.services.token_service import TokenService
 from app.infrastructure.db.database import get_db
@@ -26,6 +27,14 @@ from app.infrastructure.persistence.token_blacklist_repository_impl import (
 from app.infrastructure.persistence.user_repository_impl import SqlAlchemyUserRepository
 from app.infrastructure.security.bcrypt_password_hasher import BcryptPasswordHasher
 from app.infrastructure.security.jose_token_service import JoseTokenService
+from app.application.use_cases.equipos.create_equipo import CreateEquipoUseCase
+from app.application.use_cases.equipos.delete_equipo import DeleteEquipoUseCase
+from app.application.use_cases.equipos.get_equipo import GetEquipoUseCase
+from app.application.use_cases.equipos.get_equipo_stats import GetEquipoStatsUseCase
+from app.application.use_cases.equipos.list_available_equipos import ListAvailableEquiposUseCase
+from app.application.use_cases.equipos.list_equipos import ListEquiposUseCase
+from app.application.use_cases.equipos.restock_equipo import RestockEquipoUseCase
+from app.application.use_cases.equipos.update_equipo import UpdateEquipoUseCase
 from app.application.use_cases.marcas.create_marca import CreateMarcaUseCase
 from app.application.use_cases.marcas.delete_marca import DeleteMarcaUseCase
 from app.application.use_cases.marcas.get_marca import GetMarcaUseCase
@@ -47,6 +56,7 @@ from app.infrastructure.email.console_smtp_email_sender import ConsoleSmtpEmailS
 from app.infrastructure.persistence.password_reset_repository_impl import (
     SqlAlchemyPasswordResetRepository,
 )
+from app.infrastructure.storage.local_image_storage import LocalImageStorage
 
 _bearer_scheme = HTTPBearer()
 
@@ -56,6 +66,7 @@ __all__ = ["get_db"]
 
 _password_hasher = BcryptPasswordHasher()
 _token_service = JoseTokenService()
+_image_storage = LocalImageStorage()
 
 
 def get_password_hasher() -> PasswordHasher:
@@ -64,6 +75,10 @@ def get_password_hasher() -> PasswordHasher:
 
 def get_token_service() -> TokenService:
     return _token_service
+
+
+def get_image_storage() -> ImageStorage:
+    return _image_storage
 
 
 # ── Repositorios (dependen de la sesión de BD, una por request) ───────────
@@ -239,3 +254,54 @@ def get_list_marca_equipos_use_case(
     equipos: EquipoMovilRepository = Depends(get_equipo_repository),
 ) -> ListMarcaEquiposUseCase:
     return ListMarcaEquiposUseCase(marcas, equipos)
+
+
+def get_create_equipo_use_case(
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+    marcas: MarcaRepository = Depends(get_marca_repository),
+) -> CreateEquipoUseCase:
+    return CreateEquipoUseCase(equipos, marcas)
+
+
+def get_delete_equipo_use_case(
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> DeleteEquipoUseCase:
+    return DeleteEquipoUseCase(equipos)
+
+
+def get_get_equipo_use_case(
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> GetEquipoUseCase:
+    return GetEquipoUseCase(equipos)
+
+
+def get_equipo_stats_use_case(
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> GetEquipoStatsUseCase:
+    return GetEquipoStatsUseCase(equipos)
+
+
+def get_list_available_equipos_use_case(
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> ListAvailableEquiposUseCase:
+    return ListAvailableEquiposUseCase(equipos)
+
+
+def get_list_equipos_use_case(
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> ListEquiposUseCase:
+    return ListEquiposUseCase(equipos)
+
+
+def get_restock_equipo_use_case(
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> RestockEquipoUseCase:
+    return RestockEquipoUseCase(equipos)
+
+
+def get_update_equipo_use_case(
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+    marcas: MarcaRepository = Depends(get_marca_repository),
+    images: ImageStorage = Depends(get_image_storage),
+) -> UpdateEquipoUseCase:
+    return UpdateEquipoUseCase(equipos, marcas, images)

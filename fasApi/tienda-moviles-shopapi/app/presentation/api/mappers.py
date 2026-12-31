@@ -4,12 +4,13 @@ respuesta. Construir URLs absolutas de media (que necesitan `MEDIA_URL`) es
 un detalle de infraestructura/configuración — por eso vive aquí y no en el
 dominio."""
 
+from app.application.use_cases.equipos.dtos import EquipoMovilView
 from app.application.use_cases.marcas.dtos import MarcaView
 from app.domain.entities.equipo import EquipoMovil
 from app.domain.entities.user import User
 from app.infrastructure.config import settings
 from app.presentation.api.schemas.marcas import MarcaOut
-from app.presentation.api.schemas.equipos import EquipoMovilSummaryOut
+from app.presentation.api.schemas.equipos import EquipoMovilOut, EquipoMovilSummaryOut
 
 
 def build_media_url(relative_path: str | None) -> str | None:
@@ -42,6 +43,27 @@ def equipo_to_summary_out(equipo: EquipoMovil) -> EquipoMovilSummaryOut:
         color=equipo.color,
         is_active=equipo.is_active,
         image_url=build_media_url(equipo.image),
+    )
+
+
+def equipo_view_to_out(view: EquipoMovilView) -> EquipoMovilOut:
+    e = view.equipo
+    return EquipoMovilOut(
+        id=e.id,
+        name=e.name,
+        description=e.description,
+        price=e.price,
+        price_with_tax=e.price_with_tax,
+        stock=e.stock,
+        in_stock=e.in_stock,
+        almacenamiento_gb=e.almacenamiento_gb,
+        ram_gb=e.ram_gb,
+        color=e.color,
+        is_active=e.is_active,
+        marca=marca_view_to_out(MarcaView(e.marca, view.marca_total_equipos)),
+        image_url=build_media_url(e.image),
+        created_at=e.created_at,
+        updated_at=e.updated_at,
     )
 
 

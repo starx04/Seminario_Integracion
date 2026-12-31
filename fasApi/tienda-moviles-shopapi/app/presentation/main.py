@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.infrastructure.config import settings
 from app.presentation.api.error_handlers import register_exception_handlers
-from app.presentation.api.routers import auth, debug, debug_mp, health, health_mp, marcas
+from app.presentation.api.routers import auth, debug, debug_mp, equipos, health, health_mp, marcas
 from app.infrastructure.db.database import create_tables
 
 @asynccontextmanager
@@ -44,6 +44,7 @@ app.include_router(health_mp.router, prefix="/api")
 app.include_router(debug_mp.router, prefix="/api")
 app.include_router(auth.router, prefix="/api")
 app.include_router(marcas.router, prefix="/api")
+app.include_router(equipos.router, prefix="/api")
 
 settings.MEDIA_ROOT.mkdir(parents=True, exist_ok=True)
 app.mount(settings.MEDIA_URL, StaticFiles(directory=settings.MEDIA_ROOT), name="media")
