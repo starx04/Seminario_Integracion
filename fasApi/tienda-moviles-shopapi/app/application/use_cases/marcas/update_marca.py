@@ -2,7 +2,7 @@
 from typing import Any
 
 from app.application.use_cases.marcas.dtos import MarcaView
-from app.domain.exceptions import FieldValidationError, NotFoundError
+from app.domain.exceptions import FieldValidationError, NotFoundError, PlainDetailError
 from app.domain.repositories.marca_repository import MarcaRepository
 from app.domain.repositories.equipo_repository import EquipoMovilRepository
 from app.domain.services.slugifier import slugify
@@ -26,6 +26,8 @@ class UpdateMarcaUseCase:
 
         if "slug" in changes and changes["slug"]:
             changes["slug"] = slugify(changes["slug"])
+            if self.marcas.exists_by_slug(changes["slug"], exclude_id=marca_id):
+                raise PlainDetailError("A brand with this slug already exists.")
 
         for campo, valor in changes.items():
             setattr(marca, campo, valor)

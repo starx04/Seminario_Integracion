@@ -1,7 +1,8 @@
 # app/infrastructure/db/database.py
 from collections.abc import Generator
 
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, event
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.infrastructure.config import settings
@@ -9,6 +10,16 @@ from app.infrastructure.config import settings
 connect_args = {}
 if settings.database_url.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
+
+
+@event.listens_for(Engine, "connect")
+def _activar_claves_foraneas(dbapi_connection, _record) -> None:
+    """SQLite ignora las claves foráneas salvo que se activen por conexión."""
+    if type(dbapi_connection).__module__.startswith("sqlite3"):
+        cursor = dbapi_connection.cursor()
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.close()
+
 
 engine = create_engine(settings.database_url, connect_args=connect_args)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
