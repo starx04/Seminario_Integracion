@@ -1,16 +1,7 @@
 # tests/test_equipos.py
 import pytest
 
-from app.infrastructure.config import settings
-
 PNG = b"\x89PNG\r\n\x1a\n" + b"0" * 32
-
-
-@pytest.fixture()
-def media(tmp_path, monkeypatch):
-    """Las imágenes de los tests no se escriben en la carpeta media/ real."""
-    monkeypatch.setattr(settings, "MEDIA_ROOT", tmp_path)
-    return tmp_path
 
 
 def _crear_marca(staff_client, name="Samsung"):

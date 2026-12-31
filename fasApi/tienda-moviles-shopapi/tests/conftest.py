@@ -14,6 +14,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
 
+from app.infrastructure.config import settings
 from app.infrastructure.db.database import Base, get_db
 from app.infrastructure.security import bcrypt_password_hasher
 from app.presentation.main import app
@@ -87,3 +88,10 @@ def staff_client(db_session: Session) -> TestClient:
 
     admin.headers["Authorization"] = f"Bearer {registro['access']}"
     return admin
+
+
+@pytest.fixture()
+def media(tmp_path, monkeypatch):
+    """Las imágenes de los tests no se escriben en la carpeta media/ real."""
+    monkeypatch.setattr(settings, "MEDIA_ROOT", tmp_path)
+    return tmp_path
