@@ -16,10 +16,22 @@ app/
 ```bash
 uv sync
 cp .env.example .env   # y define tu propia SECRET_KEY
+uv run alembic upgrade head   # crea las tablas
 uv run uvicorn app.main:app --reload
 ```
 
 Documentación interactiva: http://127.0.0.1:8000/docs
+
+## Ejecutar con Docker (API + PostgreSQL)
+
+Define `SECRET_KEY` y `POSTGRES_PASSWORD` en `.env` y luego:
+
+```bash
+docker compose up -d --build
+docker compose exec api alembic upgrade head
+```
+
+`docker compose down` detiene todo y conserva los datos.
 
 ## Tests
 
