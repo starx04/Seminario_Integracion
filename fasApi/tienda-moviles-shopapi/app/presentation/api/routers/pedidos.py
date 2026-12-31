@@ -1,12 +1,19 @@
 # app/presentation/api/routers/pedidos.py
-from fastapi import APIRouter, Depends, status
+from datetime import date
+
+from fastapi import APIRouter, Depends, Query, Request, status
 
 from app.application.use_cases.pedidos.add_item import AddItemUseCase
 from app.application.use_cases.pedidos.confirm_pedido import ConfirmPedidoUseCase
 from app.application.use_cases.pedidos.create_pedido import CreatePedidoUseCase
 from app.application.use_cases.pedidos.delete_pedido import DeletePedidoUseCase
 from app.application.use_cases.pedidos.get_pedido import GetPedidoUseCase
+from app.application.use_cases.pedidos.get_pedido_stats import GetPedidoStatsUseCase
+from app.application.use_cases.pedidos.list_pedidos import ListPedidosUseCase
+from app.application.use_cases.pedidos.update_pedido_status import UpdatePedidoStatusUseCase
 from app.domain.entities.user import User
+from app.domain.repositories.pedido_repository import PedidoFilters
+from app.domain.value_objects import PedidoStats
 from app.presentation.api.dependencies import (
     get_add_item_use_case,
     get_confirm_pedido_use_case,
@@ -14,11 +21,48 @@ from app.presentation.api.dependencies import (
     get_current_user,
     get_delete_pedido_use_case,
     get_get_pedido_use_case,
+    get_list_pedidos_use_case,
+    get_pedido_stats_use_case,
+    get_update_pedido_status_use_case,
+    require_staff_user,
 )
 from app.presentation.api.mappers import pedido_to_out
-from app.presentation.api.schemas.pedidos import AddItemIn, PedidoOut
+from app.presentation.api.pagination import PageParams, paginated_response
+from app.presentation.api.schemas.pedidos import (
+    AddItemIn,
+    PedidoOut,
+    PedidoStatsOut,
+    UpdateStatusIn,
+)
 
 router = APIRouter(prefix="/pedidos", tags=["pedidos"])
+
+
+@router.get("/stats/", response_model=PedidoStatsOut)
+def pedido_stats(
+    _staff: User = Depends(require_staff_user),
+    use_case: GetPedidoStatsUseCase = Depends(get_pedido_stats_use_case),
+) -> PedidoStats:
+    return use_case.execute()
+
+
+@router.get("/")
+def list_pedidos(
+    request: Request,
+    params: PageParams = Depends(),
+    status_: str | None = Query(None, alias="status"),
+    from_date: date | None = None,
+    to_date: date | None = None,
+    ordering: str | None = None,
+    current_user: User = Depends(get_current_user),
+    use_case: ListPedidosUseCase = Depends(get_list_pedidos_use_case),
+) -> dict:
+    """Staff ve todos los pedidos; un cliente, solo los suyos."""
+    filtros = PedidoFilters(
+        status=status_, from_date=from_date, to_date=to_date, ordering=ordering
+    )
+    pagina = use_case.execute(current_user, filtros, params.page, params.page_size)
+    return paginated_response(pagina, params, request, pedido_to_out)
 
 
 @router.post("/", response_model=PedidoOut, status_code=status.HTTP_201_CREATED)
@@ -64,3 +108,13 @@ def confirm_pedido(
     use_case: ConfirmPedidoUseCase = Depends(get_confirm_pedido_use_case),
 ) -> PedidoOut:
     return pedido_to_out(use_case.execute(pedido_id, current_user))
+
+
+@router.post("/{pedido_id}/update-status/", response_model=PedidoOut)
+def update_status(
+    pedido_id: int,
+    data: UpdateStatusIn,
+    _staff: User = Depends(require_staff_user),
+    use_case: UpdatePedidoStatusUseCase = Depends(get_update_pedido_status_use_case),
+) -> PedidoOut:
+    return pedido_to_out(use_case.execute(pedido_id, data.status))

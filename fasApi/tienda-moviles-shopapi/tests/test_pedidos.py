@@ -122,10 +122,59 @@ def test_borrar_pedido_propio(client):
 
 def test_borrar_equipo_con_pedidos_devuelve_400(staff_client, client):
     equipo = _crear_equipo(staff_client)
-    token_staff = staff_client.headers["Authorization"]
     cliente = _cliente(client)
     _agregar(cliente, cliente.post("/api/pedidos/").json(), equipo)
-    response = client.delete(
-        f"/api/equipos/{equipo['id']}/", headers={"Authorization": token_staff}
+    assert staff_client.delete(f"/api/equipos/{equipo['id']}/").status_code == 400
+
+
+def test_staff_ve_todos_los_pedidos_y_el_cliente_solo_los_suyos(staff_client, client):
+    _cliente(client, "otro").post("/api/pedidos/")
+    cliente = _cliente(client)
+    cliente.post("/api/pedidos/")
+    cliente.post("/api/pedidos/")
+    assert staff_client.get("/api/pedidos/").json()["count"] == 3
+    propios = cliente.get("/api/pedidos/?user_id=1").json()
+    assert propios["count"] == 2
+    assert {p["username"] for p in propios["results"]} == {"cliente"}
+
+
+def test_list_pedidos_filtra_por_estado_y_fecha(staff_client, client):
+    cliente = _cliente(client)
+    pedido = cliente.post("/api/pedidos/").json()
+    cliente.post("/api/pedidos/")
+    staff_client.post(f"/api/pedidos/{pedido['id']}/update-status/", json={"status": "shipped"})
+
+    def contar(consulta):
+        return cliente.get(f"/api/pedidos/?{consulta}").json()["count"]
+
+    assert contar("status=shipped") == 1
+    assert contar("from_date=2000-01-01") == 2
+    assert contar("to_date=2000-01-01") == 0
+    assert cliente.get("/api/pedidos/?from_date=ayer").status_code == 422
+
+
+def test_update_status_solo_staff(staff_client, client):
+    cliente = _cliente(client)
+    ruta = f"/api/pedidos/{cliente.post('/api/pedidos/').json()['id']}/update-status/"
+    assert cliente.post(ruta, json={"status": "shipped"}).status_code == 403
+    aceptado = staff_client.post(ruta, json={"status": "shipped"})
+    assert (aceptado.status_code, aceptado.json()["status"]) == (200, "shipped")
+
+
+def test_update_status_invalido(staff_client, client):
+    pedido = _cliente(client).post("/api/pedidos/").json()
+    response = staff_client.post(
+        f"/api/pedidos/{pedido['id']}/update-status/", json={"status": "no-existe"}
     )
     assert response.status_code == 400
+    assert response.json()["error"].startswith("Invalid status.")
+
+
+def test_pedido_stats_solo_staff(staff_client, client):
+    equipo = _crear_equipo(staff_client, price="15.00")
+    cliente = _cliente(client)
+    _agregar(cliente, cliente.post("/api/pedidos/").json(), equipo, 2)
+    assert cliente.get("/api/pedidos/stats/").status_code == 403
+    body = staff_client.get("/api/pedidos/stats/").json()
+    assert (body["total_pedidos"], body["total_revenue"]) == (1, 30.0)
+    assert body["by_status"]["pending"] == 1
