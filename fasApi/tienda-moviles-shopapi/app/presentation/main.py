@@ -1,6 +1,4 @@
 # app/presentation/main.py
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -19,12 +17,6 @@ from app.presentation.api.routers import (
     pedidos,
     users,
 )
-from app.infrastructure.db.database import create_tables
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    create_tables()
-    yield
 
 app = FastAPI(
     title="Tienda Móviles API",
@@ -36,7 +28,6 @@ app = FastAPI(
     ),
     version="1.0.0",
     contact={"name": "Equipo Tienda Móviles", "email": "soporte@tiendamoviles.dev"},
-    lifespan=lifespan,
 )
 
 register_exception_handlers(app)

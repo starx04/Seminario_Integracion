@@ -29,7 +29,8 @@ class Settings(BaseSettings):
 
     debug: bool = False
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    # "ignore": el .env también lleva variables que solo usa docker-compose.
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
 
 settings = Settings()
