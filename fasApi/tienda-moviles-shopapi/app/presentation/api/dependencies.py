@@ -31,6 +31,8 @@ from app.application.use_cases.users.get_user_stats import GetUserStatsUseCase
 from app.application.use_cases.users.list_users import ListUsersUseCase
 from app.application.use_cases.users.toggle_user_active import ToggleUserActiveUseCase
 from app.application.use_cases.users.update_user import UpdateUserUseCase
+from app.application.use_cases.emails.build_notification_recipients import BuildNotificationRecipientsUseCase
+from app.application.use_cases.emails.dispatch_notification_emails import DispatchNotificationEmailsUseCase
 from app.domain.entities.user import User
 from app.domain.exceptions import PermissionDeniedError
 from app.domain.repositories.pedido_repository import PedidoRepository
@@ -448,3 +450,15 @@ def get_update_user_use_case(
     pedidos: PedidoRepository = Depends(get_pedido_repository),
 ) -> UpdateUserUseCase:
     return UpdateUserUseCase(users, pedidos)
+
+
+def get_build_notification_recipients_use_case(
+    users: UserRepository = Depends(get_user_repository),
+) -> BuildNotificationRecipientsUseCase:
+    return BuildNotificationRecipientsUseCase(users)
+
+
+def get_dispatch_notification_emails_use_case(
+    email_sender: EmailSender = Depends(get_email_sender),
+) -> DispatchNotificationEmailsUseCase:
+    return DispatchNotificationEmailsUseCase(email_sender)
