@@ -10,7 +10,14 @@ from app.domain.value_objects import Page, UserStats
 from app.infrastructure.db.models import UserModel
 from app.infrastructure.persistence.mappers import user_to_entity
 
-ORDENAMIENTOS_PERMITIDOS = {"id", "username", "date_joined"}
+ORDERING_FIELDS = {
+    "id": UserModel.id,
+    "-id": UserModel.id.desc(),
+    "username": UserModel.username,
+    "-username": UserModel.username.desc(),
+    "date_joined": UserModel.date_joined,
+    "-date_joined": UserModel.date_joined.desc(),
+}
 
 
 class SqlAlchemyUserRepository(UserRepository):
@@ -97,8 +104,7 @@ class SqlAlchemyUserRepository(UserRepository):
                 )
             )
 
-        orden = filters.ordering if filters.ordering in ORDENAMIENTOS_PERMITIDOS else "id"
-        stmt = stmt.order_by(getattr(UserModel, orden))
+        stmt = stmt.order_by(ORDERING_FIELDS.get(filters.ordering or "", UserModel.id))
 
         total = self.db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
         offset = (page - 1) * page_size

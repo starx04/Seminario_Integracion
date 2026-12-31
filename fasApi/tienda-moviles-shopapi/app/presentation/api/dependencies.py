@@ -24,6 +24,13 @@ from app.application.use_cases.pedidos.update_pedido_status import UpdatePedidoS
 from app.application.use_cases.users.change_password import ChangePasswordUseCase
 from app.application.use_cases.users.get_profile import GetProfileUseCase
 from app.application.use_cases.users.update_profile import UpdateProfileUseCase
+from app.application.use_cases.users.create_user import CreateUserUseCase
+from app.application.use_cases.users.delete_user import DeleteUserUseCase
+from app.application.use_cases.users.get_user import GetUserUseCase
+from app.application.use_cases.users.get_user_stats import GetUserStatsUseCase
+from app.application.use_cases.users.list_users import ListUsersUseCase
+from app.application.use_cases.users.toggle_user_active import ToggleUserActiveUseCase
+from app.application.use_cases.users.update_user import UpdateUserUseCase
 from app.domain.entities.user import User
 from app.domain.exceptions import PermissionDeniedError
 from app.domain.repositories.pedido_repository import PedidoRepository
@@ -395,3 +402,49 @@ def get_update_profile_use_case(
     images: ImageStorage = Depends(get_image_storage),
 ) -> UpdateProfileUseCase:
     return UpdateProfileUseCase(users, pedidos, images)
+
+
+def get_create_user_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    hasher: PasswordHasher = Depends(get_password_hasher),
+) -> CreateUserUseCase:
+    return CreateUserUseCase(users, hasher)
+
+
+def get_delete_user_use_case(
+    users: UserRepository = Depends(get_user_repository),
+) -> DeleteUserUseCase:
+    return DeleteUserUseCase(users)
+
+
+def get_get_user_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> GetUserUseCase:
+    return GetUserUseCase(users, pedidos)
+
+
+def get_user_stats_use_case(
+    users: UserRepository = Depends(get_user_repository),
+) -> GetUserStatsUseCase:
+    return GetUserStatsUseCase(users)
+
+
+def get_list_users_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> ListUsersUseCase:
+    return ListUsersUseCase(users, pedidos)
+
+
+def get_toggle_user_active_use_case(
+    users: UserRepository = Depends(get_user_repository),
+) -> ToggleUserActiveUseCase:
+    return ToggleUserActiveUseCase(users)
+
+
+def get_update_user_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> UpdateUserUseCase:
+    return UpdateUserUseCase(users, pedidos)

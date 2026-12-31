@@ -13,7 +13,7 @@ from app.infrastructure.config import settings
 from app.presentation.api.schemas.marcas import MarcaOut
 from app.presentation.api.schemas.equipos import EquipoMovilOut, EquipoMovilSummaryOut
 from app.presentation.api.schemas.pedidos import PedidoItemOut, PedidoOut
-from app.presentation.api.schemas.users import UserProfileOut
+from app.presentation.api.schemas.users import UserAdminOut, UserProfileOut
 
 
 def build_media_url(relative_path: str | None) -> str | None:
@@ -110,3 +110,7 @@ def _user_view_fields(view: UserView) -> dict:
 
 def user_view_to_profile_out(view: UserView) -> UserProfileOut:
     return UserProfileOut(**_user_view_fields(view))
+
+
+def user_view_to_admin_out(view: UserView) -> UserAdminOut:
+    return UserAdminOut(**_user_view_fields(view))
