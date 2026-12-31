@@ -55,7 +55,6 @@ def test_available_equipos_es_publico_y_solo_con_stock(staff_client, client):
     _crear_equipo(staff_client, marca["id"], name="Disponible", stock=3)
     _crear_equipo(staff_client, marca["id"], name="Agotado", stock=0)
     _crear_equipo(staff_client, marca["id"], name="Inactivo", is_active=False)
-    client.headers.pop("Authorization")
     response = client.get("/api/equipos/available/")
     assert response.status_code == 200
     assert [e["name"] for e in response.json()["results"]] == ["Disponible"]

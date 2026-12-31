@@ -35,3 +35,15 @@ class AddItemIn(BaseModel):
 
     equipo_id: int
     quantity: int = Field(ge=1)
+
+
+class UpdateStatusIn(BaseModel):
+    status: str = Field(examples=["shipped"])
+
+
+class PedidoStatsOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    total_pedidos: int
+    total_revenue: float
+    by_status: dict[str, int]

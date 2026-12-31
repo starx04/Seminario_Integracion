@@ -18,6 +18,9 @@ from app.application.use_cases.pedidos.confirm_pedido import ConfirmPedidoUseCas
 from app.application.use_cases.pedidos.create_pedido import CreatePedidoUseCase
 from app.application.use_cases.pedidos.delete_pedido import DeletePedidoUseCase
 from app.application.use_cases.pedidos.get_pedido import GetPedidoUseCase
+from app.application.use_cases.pedidos.get_pedido_stats import GetPedidoStatsUseCase
+from app.application.use_cases.pedidos.list_pedidos import ListPedidosUseCase
+from app.application.use_cases.pedidos.update_pedido_status import UpdatePedidoStatusUseCase
 from app.domain.entities.user import User
 from app.domain.exceptions import PermissionDeniedError
 from app.domain.repositories.pedido_repository import PedidoRepository
@@ -350,3 +353,21 @@ def get_get_pedido_use_case(
     pedidos: PedidoRepository = Depends(get_pedido_repository),
 ) -> GetPedidoUseCase:
     return GetPedidoUseCase(pedidos)
+
+
+def get_pedido_stats_use_case(
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> GetPedidoStatsUseCase:
+    return GetPedidoStatsUseCase(pedidos)
+
+
+def get_list_pedidos_use_case(
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> ListPedidosUseCase:
+    return ListPedidosUseCase(pedidos)
+
+
+def get_update_pedido_status_use_case(
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> UpdatePedidoStatusUseCase:
+    return UpdatePedidoStatusUseCase(pedidos)
