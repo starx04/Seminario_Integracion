@@ -21,11 +21,11 @@ class ResolveCurrentUserUseCase:
             raise UnauthorizedError(_CREDENCIALES_INVALIDAS) from exc
 
         user_id = claims.get("sub")
-        if user_id is None:
+        if user_id is None or claims.get("type") != "access":
             raise UnauthorizedError(_CREDENCIALES_INVALIDAS)
 
         usuario = self.users.get_by_id(int(user_id))
-        if usuario is None:
+        if usuario is None or not usuario.is_active:
             raise UnauthorizedError(_CREDENCIALES_INVALIDAS)
 
         return usuario

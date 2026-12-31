@@ -23,6 +23,9 @@ class LoginUseCase:
         usuario = self.users.get_by_username(username)
         if usuario is None or not self.hasher.verify(password, usuario.hashed_password):
             raise UnauthorizedError(_INVALID_CREDENTIALS)
+        if not usuario.is_active:
+            # Mismo mensaje: no se revela que la cuenta existe pero está desactivada.
+            raise UnauthorizedError(_INVALID_CREDENTIALS)
 
         return AuthResult(
             user=usuario,
