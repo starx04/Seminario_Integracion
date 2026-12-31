@@ -26,6 +26,18 @@ from app.infrastructure.persistence.token_blacklist_repository_impl import (
 from app.infrastructure.persistence.user_repository_impl import SqlAlchemyUserRepository
 from app.infrastructure.security.bcrypt_password_hasher import BcryptPasswordHasher
 from app.infrastructure.security.jose_token_service import JoseTokenService
+from app.application.use_cases.marcas.create_marca import CreateMarcaUseCase
+from app.application.use_cases.marcas.delete_marca import DeleteMarcaUseCase
+from app.application.use_cases.marcas.get_marca import GetMarcaUseCase
+from app.application.use_cases.marcas.get_marca_stats import GetMarcaStatsUseCase
+from app.application.use_cases.marcas.list_marca_equipos import ListMarcaEquiposUseCase
+from app.application.use_cases.marcas.list_marcas import ListMarcasUseCase
+from app.application.use_cases.marcas.replace_marca import ReplaceMarcaUseCase
+from app.application.use_cases.marcas.update_marca import UpdateMarcaUseCase
+from app.domain.repositories.equipo_repository import EquipoMovilRepository
+from app.domain.repositories.marca_repository import MarcaRepository
+from app.infrastructure.persistence.equipo_repository_impl import SqlAlchemyEquipoMovilRepository
+from app.infrastructure.persistence.marca_repository_impl import SqlAlchemyMarcaRepository
 from app.application.use_cases.auth.confirm_password_reset import ConfirmPasswordResetUseCase
 from app.application.use_cases.auth.request_password_reset import RequestPasswordResetUseCase
 from app.domain.repositories.password_reset_repository import PasswordResetRepository
@@ -162,3 +174,68 @@ def get_confirm_password_reset_use_case(
     hasher: PasswordHasher = Depends(get_password_hasher),
 ) -> ConfirmPasswordResetUseCase:
     return ConfirmPasswordResetUseCase(users, reset_tokens, hasher)
+
+
+# ── Marcas y equipos móviles ─────────────────────────────────────────────
+
+
+def get_marca_repository(db: Session = Depends(get_db)) -> MarcaRepository:
+    return SqlAlchemyMarcaRepository(db)
+
+
+def get_equipo_repository(db: Session = Depends(get_db)) -> EquipoMovilRepository:
+    return SqlAlchemyEquipoMovilRepository(db)
+
+
+def get_list_marcas_use_case(
+    marcas: MarcaRepository = Depends(get_marca_repository),
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> ListMarcasUseCase:
+    return ListMarcasUseCase(marcas, equipos)
+
+
+def get_create_marca_use_case(
+    marcas: MarcaRepository = Depends(get_marca_repository),
+) -> CreateMarcaUseCase:
+    return CreateMarcaUseCase(marcas)
+
+
+def get_get_marca_use_case(
+    marcas: MarcaRepository = Depends(get_marca_repository),
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> GetMarcaUseCase:
+    return GetMarcaUseCase(marcas, equipos)
+
+
+def get_update_marca_use_case(
+    marcas: MarcaRepository = Depends(get_marca_repository),
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> UpdateMarcaUseCase:
+    return UpdateMarcaUseCase(marcas, equipos)
+
+
+def get_replace_marca_use_case(
+    marcas: MarcaRepository = Depends(get_marca_repository),
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> ReplaceMarcaUseCase:
+    return ReplaceMarcaUseCase(marcas, equipos)
+
+
+def get_delete_marca_use_case(
+    marcas: MarcaRepository = Depends(get_marca_repository),
+) -> DeleteMarcaUseCase:
+    return DeleteMarcaUseCase(marcas)
+
+
+def get_marca_stats_use_case(
+    marcas: MarcaRepository = Depends(get_marca_repository),
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> GetMarcaStatsUseCase:
+    return GetMarcaStatsUseCase(marcas, equipos)
+
+
+def get_list_marca_equipos_use_case(
+    marcas: MarcaRepository = Depends(get_marca_repository),
+    equipos: EquipoMovilRepository = Depends(get_equipo_repository),
+) -> ListMarcaEquiposUseCase:
+    return ListMarcaEquiposUseCase(marcas, equipos)
