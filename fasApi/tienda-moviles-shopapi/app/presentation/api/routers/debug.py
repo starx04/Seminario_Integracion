@@ -5,10 +5,10 @@ from fastapi import APIRouter
 
 from app.presentation.api.schemas.user import UserOut
 
-router = APIRouter(tags=["debug"])
+router = APIRouter(tags=["Ejemplos"])
 
 
-@router.get("/_debug/users-sample/", response_model=UserOut)
+@router.get("/_debug/users-sample/", response_model=UserOut, summary="Usuario de ejemplo")
 def users_sample() -> UserOut:
     return UserOut(
         id=999,

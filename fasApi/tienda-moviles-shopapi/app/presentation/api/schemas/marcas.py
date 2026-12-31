@@ -19,6 +19,19 @@ class MarcaOut(BaseModel):
 
 
 class MarcaCreate(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Samsung",
+                    "slug": "samsung",
+                    "description": "Equipos Galaxy de gama media y alta",
+                    "is_active": True,
+                }
+            ]
+        }
+    )
+
     name: str
     slug: str | None = None
     description: str = ""

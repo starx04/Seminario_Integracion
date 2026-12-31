@@ -1,8 +1,21 @@
 # app/presentation/api/schemas/auth.py
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class RegisterIn(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "username": "mlopez",
+                    "email": "mlopez@tiendamoviles.dev",
+                    "password": "clave12345",
+                    "password2": "clave12345",
+                }
+            ]
+        }
+    )
+
     username: str = Field(max_length=150)
     email: EmailStr
     password: str = Field(min_length=8)
@@ -10,6 +23,17 @@ class RegisterIn(BaseModel):
 
 
 class LoginIn(BaseModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "username": "mlopez",
+                    "password": "clave12345",
+                }
+            ]
+        }
+    )
+
     username: str
     password: str
 

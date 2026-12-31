@@ -15,10 +15,10 @@ from app.presentation.api.dependencies import (
 )
 from app.presentation.api.schemas.emails import SendNotificationRequest, SendNotificationResponse
 
-router = APIRouter(prefix="/emails", tags=["emails"])
+router = APIRouter(prefix="/emails", tags=["Notificaciones"])
 
 
-@router.post("/send/", response_model=SendNotificationResponse)
+@router.post("/send/", response_model=SendNotificationResponse, summary="Enviar una notificación")
 def send_notification(
     body: SendNotificationRequest,
     background_tasks: BackgroundTasks,

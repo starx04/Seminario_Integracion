@@ -34,10 +34,10 @@ from app.presentation.api.schemas.marcas import (
     MarcaUpdate,
 )
 
-router = APIRouter(prefix="/marcas", tags=["marcas"])
+router = APIRouter(prefix="/marcas", tags=["Marcas"])
 
 
-@router.get("/")
+@router.get("/", summary="Listar marcas")
 def list_marcas(
     request: Request,
     params: PageParams = Depends(),
@@ -53,7 +53,7 @@ def list_marcas(
     return paginated_response(pagina, params, request, marca_view_to_out)
 
 
-@router.post("/", response_model=MarcaOut, status_code=201)
+@router.post("/", response_model=MarcaOut, status_code=201, summary="Crear una marca")
 def create_marca(
     payload: MarcaCreate,
     _usuario: User = Depends(staff_write_or_read),
@@ -63,7 +63,7 @@ def create_marca(
     return marca_view_to_out(vista)
 
 
-@router.get("/stats/", response_model=MarcaStatsOut)
+@router.get("/stats/", response_model=MarcaStatsOut, summary="Estadísticas de marcas")
 def marca_stats(
     _usuario: User = Depends(staff_write_or_read),
     use_case: GetMarcaStatsUseCase = Depends(get_marca_stats_use_case),
@@ -80,7 +80,7 @@ def marca_stats(
     )
 
 
-@router.get("/{marca_id}/", response_model=MarcaOut)
+@router.get("/{marca_id}/", response_model=MarcaOut, summary="Ver una marca")
 def get_marca(
     marca_id: int,
     _usuario: User = Depends(staff_write_or_read),
@@ -89,7 +89,7 @@ def get_marca(
     return marca_view_to_out(use_case.execute(marca_id))
 
 
-@router.patch("/{marca_id}/", response_model=MarcaOut)
+@router.patch("/{marca_id}/", response_model=MarcaOut, summary="Editar una marca")
 def update_marca(
     marca_id: int,
     payload: MarcaUpdate,
@@ -100,7 +100,7 @@ def update_marca(
     return marca_view_to_out(use_case.execute(marca_id, cambios))
 
 
-@router.put("/{marca_id}/", response_model=MarcaOut)
+@router.put("/{marca_id}/", response_model=MarcaOut, summary="Reemplazar una marca")
 def replace_marca(
     marca_id: int,
     payload: MarcaPut,
@@ -113,7 +113,7 @@ def replace_marca(
     return marca_view_to_out(vista)
 
 
-@router.delete("/{marca_id}/", status_code=204)
+@router.delete("/{marca_id}/", status_code=204, summary="Eliminar una marca")
 def delete_marca(
     marca_id: int,
     _usuario: User = Depends(staff_write_or_read),
@@ -122,7 +122,7 @@ def delete_marca(
     use_case.execute(marca_id)
 
 
-@router.get("/{marca_id}/equipos/")
+@router.get("/{marca_id}/equipos/", summary="Listar los equipos de una marca")
 def marca_equipos(
     marca_id: int,
     request: Request,

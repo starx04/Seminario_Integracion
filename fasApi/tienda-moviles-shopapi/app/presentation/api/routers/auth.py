@@ -32,7 +32,7 @@ from app.presentation.api.schemas.auth import (
 )
 from app.presentation.api.schemas.user import UserOut
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+router = APIRouter(prefix="/auth", tags=["Autenticación"])
 
 
 def _to_token_response(resultado) -> TokenResponse:
@@ -46,7 +46,12 @@ def _to_token_response(resultado) -> TokenResponse:
     )
 
 
-@router.post("/register/", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register/",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Registrar un usuario",
+)
 def register(
     payload: RegisterIn,
     use_case: RegisterUserUseCase = Depends(get_register_use_case),
@@ -55,7 +60,7 @@ def register(
     return _to_token_response(resultado)
 
 
-@router.post("/login/", response_model=TokenResponse)
+@router.post("/login/", response_model=TokenResponse, summary="Iniciar sesión")
 def login(
     payload: LoginIn,
     use_case: LoginUseCase = Depends(get_login_use_case),
@@ -64,12 +69,12 @@ def login(
     return _to_token_response(resultado)
 
 
-@router.get("/me/", response_model=UserOut)
+@router.get("/me/", response_model=UserOut, summary="Ver el usuario autenticado")
 def me(usuario: User = Depends(get_current_user)) -> User:
     return usuario
 
 
-@router.post("/token/refresh/", response_model=TokenRefreshOut)
+@router.post("/token/refresh/", response_model=TokenRefreshOut, summary="Renovar los tokens")
 def refresh_token(
     payload: TokenRefreshIn,
     use_case: RefreshTokenUseCase = Depends(get_refresh_token_use_case),
@@ -78,7 +83,7 @@ def refresh_token(
     return TokenRefreshOut(access=resultado.access, refresh=resultado.refresh)
 
 
-@router.post("/token/verify/", status_code=status.HTTP_200_OK)
+@router.post("/token/verify/", status_code=status.HTTP_200_OK, summary="Verificar un token")
 def verify_token(
     payload: TokenVerifyIn,
     use_case: VerifyTokenUseCase = Depends(get_verify_token_use_case),
@@ -87,7 +92,7 @@ def verify_token(
     return {}
 
 
-@router.post("/logout/", response_model=None)
+@router.post("/logout/", response_model=None, summary="Cerrar sesión")
 def logout(
     payload: LogoutIn,
     usuario: User = Depends(get_current_user),
@@ -97,7 +102,7 @@ def logout(
     return {"message": mensaje}
 
 
-@router.post("/password-reset/")
+@router.post("/password-reset/", summary="Solicitar recuperación de contraseña")
 def request_password_reset(
     payload: PasswordResetRequestIn,
     use_case: RequestPasswordResetUseCase = Depends(get_request_password_reset_use_case),
@@ -105,7 +110,7 @@ def request_password_reset(
     return use_case.execute(payload.email)
 
 
-@router.post("/password-reset/confirm/")
+@router.post("/password-reset/confirm/", summary="Confirmar la nueva contraseña")
 def confirm_password_reset(
     payload: PasswordResetConfirmIn,
     use_case: ConfirmPasswordResetUseCase = Depends(get_confirm_password_reset_use_case),

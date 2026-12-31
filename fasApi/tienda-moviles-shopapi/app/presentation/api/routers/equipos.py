@@ -41,10 +41,10 @@ from app.presentation.api.schemas.equipos import (
     RestockOut,
 )
 
-router = APIRouter(prefix="/equipos", tags=["equipos"])
+router = APIRouter(prefix="/equipos", tags=["Equipos"])
 
 
-@router.get("/available/")
+@router.get("/available/", summary="Catálogo público de equipos disponibles")
 def available_equipos(
     request: Request,
     params: PageParams = Depends(),
@@ -55,7 +55,7 @@ def available_equipos(
     return paginated_response(pagina, params, request, equipo_view_to_out)
 
 
-@router.get("/stats/", response_model=EquipoMovilStatsOut)
+@router.get("/stats/", response_model=EquipoMovilStatsOut, summary="Estadísticas de equipos")
 def equipo_stats(
     _usuario: User = Depends(get_current_user),
     use_case: GetEquipoStatsUseCase = Depends(get_equipo_stats_use_case),
@@ -63,7 +63,7 @@ def equipo_stats(
     return use_case.execute()
 
 
-@router.get("/")
+@router.get("/", summary="Listar y filtrar equipos")
 def list_equipos(
     request: Request,
     params: PageParams = Depends(),
@@ -96,7 +96,7 @@ def list_equipos(
     return paginated_response(pagina, params, request, equipo_view_to_out)
 
 
-@router.post("/", response_model=EquipoMovilOut, status_code=201)
+@router.post("/", response_model=EquipoMovilOut, status_code=201, summary="Crear un equipo")
 def create_equipo(
     payload: EquipoMovilCreate,
     _usuario: User = Depends(staff_write_or_read),
@@ -105,7 +105,7 @@ def create_equipo(
     return equipo_view_to_out(use_case.execute(EquipoMovil(id=None, **payload.model_dump())))
 
 
-@router.get("/{equipo_id}/", response_model=EquipoMovilOut)
+@router.get("/{equipo_id}/", response_model=EquipoMovilOut, summary="Ver un equipo")
 def get_equipo(
     equipo_id: int,
     _usuario: User = Depends(staff_write_or_read),
@@ -118,6 +118,7 @@ def get_equipo(
     "/{equipo_id}/",
     response_model=EquipoMovilOut,
     openapi_extra=documentar_patch(EquipoMovilUpdate, "image"),
+    summary="Editar un equipo o subir su imagen",
 )
 async def update_equipo(
     equipo_id: int,
@@ -130,7 +131,7 @@ async def update_equipo(
     return equipo_view_to_out(use_case.execute(equipo_id, cambios, imagen))
 
 
-@router.put("/{equipo_id}/", response_model=EquipoMovilOut)
+@router.put("/{equipo_id}/", response_model=EquipoMovilOut, summary="Reemplazar un equipo")
 def replace_equipo(
     equipo_id: int,
     payload: EquipoMovilPut,
@@ -140,7 +141,7 @@ def replace_equipo(
     return equipo_view_to_out(use_case.execute(equipo_id, payload.model_dump()))
 
 
-@router.delete("/{equipo_id}/", status_code=204)
+@router.delete("/{equipo_id}/", status_code=204, summary="Eliminar un equipo")
 def delete_equipo(
     equipo_id: int,
     _usuario: User = Depends(staff_write_or_read),
@@ -149,7 +150,7 @@ def delete_equipo(
     use_case.execute(equipo_id)
 
 
-@router.post("/{equipo_id}/restock/", response_model=RestockOut)
+@router.post("/{equipo_id}/restock/", response_model=RestockOut, summary="Reabastecer stock")
 def restock_equipo(
     equipo_id: int,
     payload: RestockIn,

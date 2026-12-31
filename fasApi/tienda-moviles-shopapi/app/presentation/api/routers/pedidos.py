@@ -35,10 +35,10 @@ from app.presentation.api.schemas.pedidos import (
     UpdateStatusIn,
 )
 
-router = APIRouter(prefix="/pedidos", tags=["pedidos"])
+router = APIRouter(prefix="/pedidos", tags=["Pedidos"])
 
 
-@router.get("/stats/", response_model=PedidoStatsOut)
+@router.get("/stats/", response_model=PedidoStatsOut, summary="Estadísticas de pedidos")
 def pedido_stats(
     _staff: User = Depends(require_staff_user),
     use_case: GetPedidoStatsUseCase = Depends(get_pedido_stats_use_case),
@@ -46,7 +46,7 @@ def pedido_stats(
     return use_case.execute()
 
 
-@router.get("/")
+@router.get("/", summary="Listar pedidos")
 def list_pedidos(
     request: Request,
     params: PageParams = Depends(),
@@ -65,7 +65,12 @@ def list_pedidos(
     return paginated_response(pagina, params, request, pedido_to_out)
 
 
-@router.post("/", response_model=PedidoOut, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/",
+    response_model=PedidoOut,
+    status_code=status.HTTP_201_CREATED,
+    summary="Crear un pedido vacío",
+)
 def create_pedido(
     current_user: User = Depends(get_current_user),
     use_case: CreatePedidoUseCase = Depends(get_create_pedido_use_case),
@@ -73,7 +78,7 @@ def create_pedido(
     return pedido_to_out(use_case.execute(current_user.id))
 
 
-@router.get("/{pedido_id}/", response_model=PedidoOut)
+@router.get("/{pedido_id}/", response_model=PedidoOut, summary="Ver un pedido")
 def get_pedido(
     pedido_id: int,
     current_user: User = Depends(get_current_user),
@@ -82,7 +87,11 @@ def get_pedido(
     return pedido_to_out(use_case.execute(pedido_id, current_user))
 
 
-@router.delete("/{pedido_id}/", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/{pedido_id}/",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Eliminar un pedido",
+)
 def delete_pedido(
     pedido_id: int,
     current_user: User = Depends(get_current_user),
@@ -91,7 +100,11 @@ def delete_pedido(
     use_case.execute(pedido_id, current_user)
 
 
-@router.post("/{pedido_id}/add-item/", response_model=PedidoOut)
+@router.post(
+    "/{pedido_id}/add-item/",
+    response_model=PedidoOut,
+    summary="Agregar un equipo al pedido",
+)
 def add_item(
     pedido_id: int,
     data: AddItemIn,
@@ -101,7 +114,7 @@ def add_item(
     return pedido_to_out(use_case.execute(pedido_id, current_user, data.equipo_id, data.quantity))
 
 
-@router.post("/{pedido_id}/confirm/", response_model=PedidoOut)
+@router.post("/{pedido_id}/confirm/", response_model=PedidoOut, summary="Confirmar un pedido")
 def confirm_pedido(
     pedido_id: int,
     current_user: User = Depends(get_current_user),
@@ -110,7 +123,11 @@ def confirm_pedido(
     return pedido_to_out(use_case.execute(pedido_id, current_user))
 
 
-@router.post("/{pedido_id}/update-status/", response_model=PedidoOut)
+@router.post(
+    "/{pedido_id}/update-status/",
+    response_model=PedidoOut,
+    summary="Cambiar el estado de un pedido",
+)
 def update_status(
     pedido_id: int,
     data: UpdateStatusIn,

@@ -44,10 +44,10 @@ from app.presentation.api.schemas.users import (
     UserStatsOut,
 )
 
-router = APIRouter(prefix="/users", tags=["users"])
+router = APIRouter(prefix="/users", tags=["Usuarios"])
 
 
-@router.get("/profile/", response_model=UserProfileOut)
+@router.get("/profile/", response_model=UserProfileOut, summary="Ver mi perfil")
 def get_profile(
     usuario: User = Depends(get_current_user),
     use_case: GetProfileUseCase = Depends(get_profile_use_case),
@@ -59,6 +59,7 @@ def get_profile(
     "/profile/",
     response_model=UserProfileOut,
     openapi_extra=documentar_patch(UserProfileUpdate, "avatar"),
+    summary="Editar mi perfil o subir mi avatar",
 )
 async def update_profile(
     request: Request,
@@ -70,7 +71,7 @@ async def update_profile(
     return user_view_to_profile_out(use_case.execute(usuario, cambios, avatar))
 
 
-@router.post("/change-password/", response_model=MessageOut)
+@router.post("/change-password/", response_model=MessageOut, summary="Cambiar mi contraseña")
 def change_password(
     payload: ChangePasswordIn,
     usuario: User = Depends(get_current_user),
@@ -85,7 +86,7 @@ def change_password(
 # ── Administración: exclusivo de staff, también para leer ─────────────────
 
 
-@router.get("/stats/", response_model=UserStatsOut)
+@router.get("/stats/", response_model=UserStatsOut, summary="Estadísticas de usuarios")
 def user_stats(
     _staff: User = Depends(require_staff_user),
     use_case: GetUserStatsUseCase = Depends(get_user_stats_use_case),
@@ -93,7 +94,7 @@ def user_stats(
     return use_case.execute()
 
 
-@router.get("/")
+@router.get("/", summary="Listar usuarios")
 def list_users(
     request: Request,
     params: PageParams = Depends(),
@@ -109,7 +110,7 @@ def list_users(
     return paginated_response(pagina, params, request, user_view_to_admin_out)
 
 
-@router.post("/", response_model=UserAdminOut, status_code=201)
+@router.post("/", response_model=UserAdminOut, status_code=201, summary="Crear un usuario")
 def create_user(
     payload: UserAdminCreate,
     _staff: User = Depends(require_staff_user),
@@ -118,7 +119,7 @@ def create_user(
     return user_view_to_admin_out(use_case.execute(**payload.model_dump()))
 
 
-@router.get("/{user_id}/", response_model=UserAdminOut)
+@router.get("/{user_id}/", response_model=UserAdminOut, summary="Ver un usuario")
 def get_user(
     user_id: int,
     _staff: User = Depends(require_staff_user),
@@ -127,7 +128,7 @@ def get_user(
     return user_view_to_admin_out(use_case.execute(user_id))
 
 
-@router.patch("/{user_id}/", response_model=UserAdminOut)
+@router.patch("/{user_id}/", response_model=UserAdminOut, summary="Editar un usuario")
 def update_user(
     user_id: int,
     payload: UserAdminUpdate,
@@ -138,7 +139,7 @@ def update_user(
     return user_view_to_admin_out(use_case.execute(user_id, cambios))
 
 
-@router.put("/{user_id}/", response_model=UserAdminOut)
+@router.put("/{user_id}/", response_model=UserAdminOut, summary="Reemplazar un usuario")
 def replace_user(
     user_id: int,
     payload: UserAdminPut,
@@ -148,7 +149,7 @@ def replace_user(
     return user_view_to_admin_out(use_case.execute(user_id, payload.model_dump()))
 
 
-@router.delete("/{user_id}/", status_code=204)
+@router.delete("/{user_id}/", status_code=204, summary="Eliminar un usuario")
 def delete_user(
     user_id: int,
     _staff: User = Depends(require_staff_user),
@@ -157,7 +158,11 @@ def delete_user(
     use_case.execute(user_id)
 
 
-@router.post("/{user_id}/toggle-active/", response_model=ToggleActiveOut)
+@router.post(
+    "/{user_id}/toggle-active/",
+    response_model=ToggleActiveOut,
+    summary="Activar o desactivar un usuario",
+)
 def toggle_active(
     user_id: int,
     _staff: User = Depends(require_staff_user),
