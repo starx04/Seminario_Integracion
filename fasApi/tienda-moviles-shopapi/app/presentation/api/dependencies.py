@@ -21,6 +21,9 @@ from app.application.use_cases.pedidos.get_pedido import GetPedidoUseCase
 from app.application.use_cases.pedidos.get_pedido_stats import GetPedidoStatsUseCase
 from app.application.use_cases.pedidos.list_pedidos import ListPedidosUseCase
 from app.application.use_cases.pedidos.update_pedido_status import UpdatePedidoStatusUseCase
+from app.application.use_cases.users.change_password import ChangePasswordUseCase
+from app.application.use_cases.users.get_profile import GetProfileUseCase
+from app.application.use_cases.users.update_profile import UpdateProfileUseCase
 from app.domain.entities.user import User
 from app.domain.exceptions import PermissionDeniedError
 from app.domain.repositories.pedido_repository import PedidoRepository
@@ -371,3 +374,24 @@ def get_update_pedido_status_use_case(
     pedidos: PedidoRepository = Depends(get_pedido_repository),
 ) -> UpdatePedidoStatusUseCase:
     return UpdatePedidoStatusUseCase(pedidos)
+
+
+def get_change_password_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    hasher: PasswordHasher = Depends(get_password_hasher),
+) -> ChangePasswordUseCase:
+    return ChangePasswordUseCase(users, hasher)
+
+
+def get_profile_use_case(
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+) -> GetProfileUseCase:
+    return GetProfileUseCase(pedidos)
+
+
+def get_update_profile_use_case(
+    users: UserRepository = Depends(get_user_repository),
+    pedidos: PedidoRepository = Depends(get_pedido_repository),
+    images: ImageStorage = Depends(get_image_storage),
+) -> UpdateProfileUseCase:
+    return UpdateProfileUseCase(users, pedidos, images)

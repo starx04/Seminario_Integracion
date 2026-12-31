@@ -6,13 +6,14 @@ dominio."""
 
 from app.application.use_cases.equipos.dtos import EquipoMovilView
 from app.application.use_cases.marcas.dtos import MarcaView
+from app.application.use_cases.users.dtos import UserView
 from app.domain.entities.equipo import EquipoMovil
 from app.domain.entities.pedido import Pedido
-from app.domain.entities.user import User
 from app.infrastructure.config import settings
 from app.presentation.api.schemas.marcas import MarcaOut
 from app.presentation.api.schemas.equipos import EquipoMovilOut, EquipoMovilSummaryOut
 from app.presentation.api.schemas.pedidos import PedidoItemOut, PedidoOut
+from app.presentation.api.schemas.users import UserProfileOut
 
 
 def build_media_url(relative_path: str | None) -> str | None:
@@ -91,5 +92,21 @@ def pedido_to_out(pedido: Pedido) -> PedidoOut:
     )
 
 
-def user_avatar_url(user: User) -> str | None:
-    return build_media_url(user.avatar)
+def _user_view_fields(view: UserView) -> dict:
+    u = view.user
+    return {
+        "id": u.id,
+        "username": u.username,
+        "email": u.email,
+        "first_name": u.first_name,
+        "last_name": u.last_name,
+        "is_staff": u.is_staff,
+        "is_active": u.is_active,
+        "date_joined": u.date_joined,
+        "num_pedidos": view.num_pedidos,
+        "avatar_url": build_media_url(u.avatar),
+    }
+
+
+def user_view_to_profile_out(view: UserView) -> UserProfileOut:
+    return UserProfileOut(**_user_view_fields(view))
